@@ -1,0 +1,24 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    restart: always
+    ports:
+      - "3850:3850"
+    environment:
+      - NODE_ENV=production
+      - PORT=3850
+      # Charger via .env ou surcharger ici
+    env_file:
+      - .env
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - VITE_API_URL=${APP_API_URL:-http://localhost:3850}
+    restart: always
+    ports:
+      - "3851:80"
+    depends_on:
+      - backend

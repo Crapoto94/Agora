@@ -1,0 +1,18 @@
+# Secrets & config locaux
+.env
+backend/.env
+backend/db-config.json
+backend/node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Temp
+_temp_explore/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
