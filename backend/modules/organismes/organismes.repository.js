@@ -116,4 +116,42 @@ async function findStats(id, dateDebut, dateFin) {
   return { stats, parSalle, parType, mensuel };
 }
 
-module.exports = { findAll, findStats };
+/**
+ * Toutes les réservations (événements) d'un organisme sur la période,
+ * quel que soit l'état (y compris annulées et refusées).
+ */
+async function findReservations(id, dateDebut, dateFin) {
+  return db.all(`
+    SELECT
+      e.M02_ID as idEvent,
+      m.M14_ID as idManif,
+      ISNULL(m.M14_LIBELLE, e.M02_LIBELLE) as libelle,
+      e.M02_DATE_DEBUT as dateDebut,
+      e.M02_DATE_FIN as dateFin,
+      DATEDIFF(MINUTE, e.M02_DATE_DEBUT, e.M02_DATE_FIN) as dureeMinutes,
+      e.M02_PAX as pax,
+      ISNULL(s.M21_LIBELLE, 'Inconnu') as statut,
+      e.M02_ETAT_M21 as idStatut,
+      ISNULL(l.M07_LIBELLE, '—') as salle,
+      lm.M10_ID_LIEUX_M07 as idSalle,
+      ISNULL(t.M27_LIBELLE, 'Non classifié') as typeManif
+    FROM dbo.MAN_EVENEMENTS_M02 e
+    LEFT JOIN dbo.MAN_LIEUX_MANIF_M10 lm ON lm.M10_ID_EVENT_M02 = e.M02_ID
+    LEFT JOIN dbo.MAN_LIEUX_M07 l ON l.M07_ID = lm.M10_ID_LIEUX_M07
+    JOIN dbo.MAN_MANIFESTATIONS_M14 m ON m.M14_ID = e.M02_ID_MANIF_M14
+    LEFT JOIN dbo.MAN_ETAT_M21 s ON s.M21_ID = e.M02_ETAT_M21
+    LEFT JOIN dbo.MAN_TYPE_MAN1_M27 t ON t.M27_ID = m.M14_TYPE_MAN1_M27
+    WHERE m.M14_ID_ORGANISME_G09 = ${parseInt(id)}
+      AND e.M02_DATE_DEBUT >= '${dateDebut}'
+      AND e.M02_DATE_DEBUT <= '${dateFin}'
+    ORDER BY e.M02_DATE_DEBUT DESC
+  `);
+}
+
+/** Liste complète (sans pagination) des organismes pour export. */
+async function findAllForExport(dateDebut, dateFin, search = '') {
+  const { rows } = await findAll(dateDebut, dateFin, search, 100000, 0);
+  return rows;
+}
+
+module.exports = { findAll, findStats, findReservations, findAllForExport };

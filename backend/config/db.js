@@ -1,8 +1,8 @@
 const sql = require('mssql');
-const path = require('path');
 const fs = require('fs');
+const { dataFile } = require('./paths');
 
-const CONFIG_FILE = path.join(__dirname, '..', 'db-config.json');
+const CONFIG_FILE = dataFile('db-config.json');
 
 function loadConfig() {
   let fileConfig = {};

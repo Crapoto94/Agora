@@ -1,17 +1,22 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { BarChart3, Building2, Users, Calendar, Settings, Menu, X, Activity } from 'lucide-react';
+import { BarChart3, Building2, Users, Calendar, Ban, Settings, Menu, X, Activity, Shield, LogOut } from 'lucide-react';
+import { useAuth } from '../auth/AuthContext';
 
 const nav = [
-  { to: '/',            label: 'Tableau de bord', icon: BarChart3 },
-  { to: '/salles',      label: 'Salles',           icon: Building2 },
-  { to: '/organismes',  label: 'Organismes',       icon: Users },
-  { to: '/reservations',label: 'Réservations',     icon: Calendar },
-  { to: '/parametres',  label: 'Paramétrage DB',   icon: Settings },
+  { to: '/',            label: 'Tableau de bord', icon: BarChart3, adminOnly: false },
+  { to: '/salles',      label: 'Salles',           icon: Building2, adminOnly: false },
+  { to: '/organismes',  label: 'Organismes',       icon: Users,     adminOnly: false },
+  { to: '/reservations',label: 'Réservations',     icon: Calendar,  adminOnly: false },
+  { to: '/refusees',    label: 'Refusées',         icon: Ban,       adminOnly: false },
+  { to: '/parametres',  label: 'Paramétrage DB',   icon: Settings,  adminOnly: false },
+  { to: '/utilisateurs',label: 'Utilisateurs',     icon: Shield,    adminOnly: true  },
 ];
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
+  const { user, isAdmin, logout } = useAuth();
+  const visibleNav = nav.filter(n => !n.adminOnly || isAdmin);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -26,7 +31,19 @@ export default function Layout() {
             <span className="font-bold text-lg tracking-tight">AGORA Stats</span>
             <span className="hidden sm:block text-white/60 text-sm">— Salles de la Ville</span>
           </div>
-          <span className="text-white/60 text-xs hidden md:block">Ville d'Ivry-sur-Seine</span>
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:flex flex-col items-end leading-tight">
+              <span className="text-sm font-medium">{user?.displayName || user?.username}</span>
+              <span className="text-white/60 text-xs">{isAdmin ? 'Administrateur' : 'Utilisateur'}</span>
+            </div>
+            <button
+              onClick={logout}
+              title="Se déconnecter"
+              className="flex items-center gap-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-lg px-2.5 py-1.5 text-sm transition-colors">
+              <LogOut size={16} />
+              <span className="hidden md:inline">Déconnexion</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -38,7 +55,7 @@ export default function Layout() {
           ${open ? 'translate-x-0' : '-translate-x-full'}
         `}>
           <nav className="p-3 space-y-1 pt-4">
-            {nav.map(({ to, label, icon: Icon }) => (
+            {visibleNav.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}

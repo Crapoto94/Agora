@@ -10,12 +10,19 @@ const PORT = process.env.PORT || 3850;
 app.use(cors());
 app.use(express.json());
 
-// Routes
-app.use('/api/v1/salles',       require('./modules/salles/salles.routes'));
-app.use('/api/v1/kpi',          require('./modules/kpi/kpi.routes'));
-app.use('/api/v1/reservations', require('./modules/reservations/reservations.routes'));
-app.use('/api/v1/organismes',   require('./modules/organismes/organismes.routes'));
-app.use('/api/v1/config/db',    require('./modules/config-db/config.routes'));
+const { requireAuth } = require('./modules/auth/auth.middleware');
+
+// Auth (public : login ; le reste protégé en interne)
+app.use('/api/v1/auth',  require('./modules/auth/auth.routes'));
+app.use('/api/v1/users', require('./modules/auth/users.routes'));
+
+// Routes métier — protégées par authentification
+app.use('/api/v1/salles',       requireAuth, require('./modules/salles/salles.routes'));
+app.use('/api/v1/kpi',          requireAuth, require('./modules/kpi/kpi.routes'));
+app.use('/api/v1/reservations', requireAuth, require('./modules/reservations/reservations.routes'));
+app.use('/api/v1/organismes',   requireAuth, require('./modules/organismes/organismes.routes'));
+app.use('/api/v1/refus',        requireAuth, require('./modules/refus/refus.routes'));
+app.use('/api/v1/config/db',    requireAuth, require('./modules/config-db/config.routes'));
 
 // Swagger
 const swaggerSpec = swaggerJsdoc({
@@ -45,7 +52,13 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: err.message });
 });
 
-app.listen(PORT, () => {
-  console.log(`[AGORA Stats] Backend démarré sur le port ${PORT}`);
-  console.log(`[AGORA Stats] Swagger : http://localhost:${PORT}/api-docs`);
-});
+const { seedDefaultAdmin } = require('./modules/auth/users.store');
+
+seedDefaultAdmin()
+  .catch(err => console.error('[AUTH] Échec du seed admin :', err.message))
+  .finally(() => {
+    app.listen(PORT, () => {
+      console.log(`[AGORA Stats] Backend démarré sur le port ${PORT}`);
+      console.log(`[AGORA Stats] Swagger : http://localhost:${PORT}/api-docs`);
+    });
+  });

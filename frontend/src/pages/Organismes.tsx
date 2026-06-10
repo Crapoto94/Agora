@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, ChevronRight, Clock, Calendar } from 'lucide-react';
-import { getOrganismes } from '../api';
+import { Search, ChevronRight, FileSpreadsheet } from 'lucide-react';
+import { getOrganismes, exportOrganismes } from '../api';
 import Spinner from '../components/Spinner';
 import ErrorBox from '../components/ErrorBox';
 import DateRangePicker from '../components/DateRangePicker';
@@ -19,11 +19,24 @@ export default function Organismes() {
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => { setDebouncedSearch(search); setOffset(0); }, 400);
     return () => clearTimeout(t);
   }, [search]);
+
+  const handleExport = async () => {
+    setExporting(true);
+    setError('');
+    try {
+      await exportOrganismes(range, debouncedSearch);
+    } catch (e: any) {
+      setError("Échec de l'export Excel");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -44,16 +57,26 @@ export default function Organismes() {
         <DateRangePicker {...range} onChange={setRange} />
       </div>
 
-      {/* Search */}
-      <div className="relative w-full max-w-sm">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-        <input
-          type="text"
-          placeholder="Rechercher un organisme…"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="input pl-9 w-full"
-        />
+      {/* Recherche + export */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="relative w-full max-w-sm">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Rechercher un organisme…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="input pl-9 w-full"
+          />
+        </div>
+        <button
+          onClick={handleExport}
+          disabled={exporting || total === 0}
+          className="btn-secondary flex items-center gap-2 disabled:opacity-50 sm:ml-auto"
+          title="Exporter la liste filtrée au format Excel">
+          <FileSpreadsheet size={15} className="text-green-700" />
+          {exporting ? 'Export…' : 'Exporter Excel'}
+        </button>
       </div>
 
       {error && <ErrorBox message={error} />}

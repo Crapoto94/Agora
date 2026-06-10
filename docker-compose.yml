@@ -8,9 +8,12 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3850
+      - DATA_DIR=/app/data
       # Charger via .env ou surcharger ici
     env_file:
       - .env
+    volumes:
+      - agora-data:/app/data
 
   frontend:
     build:
@@ -22,3 +25,6 @@ services:
       - "3851:80"
     depends_on:
       - backend
+
+volumes:
+  agora-data:

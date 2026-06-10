@@ -30,6 +30,32 @@ export const getOrganismes = (p: Record<string, string | number | undefined>) =>
   client.get(`/organismes${params(p)}`).then(r => r.data);
 export const getOrganismeStats = (id: number, range: DateRange) =>
   client.get(`/organismes/${id}/stats${params(range)}`).then(r => r.data);
+export const getOrganismeReservations = (id: number, range: DateRange) =>
+  client.get(`/organismes/${id}/reservations${params(range)}`).then(r => r.data);
+
+// --- Manifestations refusées ---
+export const getRefusStats = (range: DateRange) =>
+  client.get(`/refus/stats${params(range)}`).then(r => r.data);
+
+// --- Exports Excel ---
+async function downloadXlsx(url: string, filename: string) {
+  const res = await client.get(url, { responseType: 'blob' });
+  const blobUrl = window.URL.createObjectURL(res.data);
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.URL.revokeObjectURL(blobUrl);
+}
+
+export const exportOrganismes = (range: DateRange, search = '') =>
+  downloadXlsx(`/organismes/export${params({ ...range, search })}`, `organismes_${range.dateDebut}_${range.dateFin}.xlsx`);
+export const exportOrganismeReservations = (id: number, range: DateRange) =>
+  downloadXlsx(`/organismes/${id}/reservations/export${params(range)}`, `reservations_${id}_${range.dateDebut}_${range.dateFin}.xlsx`);
+export const exportRefus = (range: DateRange) =>
+  downloadXlsx(`/refus/export${params(range)}`, `refusees_${range.dateDebut}_${range.dateFin}.xlsx`);
 
 // --- Config DB ---
 export const getDbConfig = () => client.get('/config/db').then(r => r.data);
@@ -39,3 +65,16 @@ export const testDbConfig = (cfg: object) => client.post('/config/db/test', cfg)
 // --- Status ---
 export const getStatus = () =>
   client.get('/../../api/status').catch(() => ({ data: { status: 'unknown' } })).then(r => r.data);
+
+// --- Auth ---
+export const login = (username: string, password: string) =>
+  client.post('/auth/login', { username, password }).then(r => r.data);
+export const getMe = () => client.get('/auth/me').then(r => r.data);
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  client.post('/auth/change-password', { currentPassword, newPassword }).then(r => r.data);
+
+// --- Utilisateurs (admin) ---
+export const getUsers = () => client.get('/users').then(r => r.data);
+export const createUser = (u: object) => client.post('/users', u).then(r => r.data);
+export const updateUser = (id: string, u: object) => client.put(`/users/${id}`, u).then(r => r.data);
+export const deleteUser = (id: string) => client.delete(`/users/${id}`).then(r => r.data);
