@@ -22,6 +22,7 @@ app.use('/api/v1/kpi',          requireAuth, require('./modules/kpi/kpi.routes')
 app.use('/api/v1/reservations', requireAuth, require('./modules/reservations/reservations.routes'));
 app.use('/api/v1/organismes',   requireAuth, require('./modules/organismes/organismes.routes'));
 app.use('/api/v1/refus',        requireAuth, require('./modules/refus/refus.routes'));
+app.use('/api/v1/annul',        requireAuth, require('./modules/annul/annul.routes'));
 app.use('/api/v1/config/db',    requireAuth, require('./modules/config-db/config.routes'));
 
 // Swagger

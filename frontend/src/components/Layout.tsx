@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { BarChart3, Building2, Users, Calendar, Ban, Settings, Menu, X, Activity, Shield, LogOut } from 'lucide-react';
+import { BarChart3, Building2, Users, Calendar, Ban, XCircle, Settings, Menu, X, Activity, Shield, LogOut } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 
 const nav = [
@@ -9,6 +9,7 @@ const nav = [
   { to: '/organismes',  label: 'Organismes',       icon: Users,     adminOnly: false },
   { to: '/reservations',label: 'Réservations',     icon: Calendar,  adminOnly: false },
   { to: '/refusees',    label: 'Refusées',         icon: Ban,       adminOnly: false },
+  { to: '/annulees',    label: 'Annulées',         icon: XCircle,   adminOnly: false },
   { to: '/parametres',  label: 'Paramétrage DB',   icon: Settings,  adminOnly: false },
   { to: '/utilisateurs',label: 'Utilisateurs',     icon: Shield,    adminOnly: true  },
 ];

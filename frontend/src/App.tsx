@@ -10,6 +10,7 @@ import Organismes from './pages/Organismes';
 import OrganismeDetail from './pages/OrganismeDetail';
 import Reservations from './pages/Reservations';
 import Refusees from './pages/Refusees';
+import Annulees from './pages/Annulees';
 import Parametres from './pages/Parametres';
 import Utilisateurs from './pages/Utilisateurs';
 
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="/organismes/:id" element={<OrganismeDetail />} />
         <Route path="/reservations" element={<Reservations />} />
         <Route path="/refusees" element={<Refusees />} />
+        <Route path="/annulees" element={<Annulees />} />
         <Route path="/parametres" element={<Parametres />} />
         <Route
           path="/utilisateurs"

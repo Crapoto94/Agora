@@ -37,6 +37,10 @@ export const getOrganismeReservations = (id: number, range: DateRange) =>
 export const getRefusStats = (range: DateRange) =>
   client.get(`/refus/stats${params(range)}`).then(r => r.data);
 
+// --- Manifestations annulées ---
+export const getAnnulStats = (range: DateRange) =>
+  client.get(`/annul/stats${params(range)}`).then(r => r.data);
+
 // --- Exports Excel ---
 async function downloadXlsx(url: string, filename: string) {
   const res = await client.get(url, { responseType: 'blob' });
@@ -56,6 +60,8 @@ export const exportOrganismeReservations = (id: number, range: DateRange) =>
   downloadXlsx(`/organismes/${id}/reservations/export${params(range)}`, `reservations_${id}_${range.dateDebut}_${range.dateFin}.xlsx`);
 export const exportRefus = (range: DateRange) =>
   downloadXlsx(`/refus/export${params(range)}`, `refusees_${range.dateDebut}_${range.dateFin}.xlsx`);
+export const exportAnnul = (range: DateRange) =>
+  downloadXlsx(`/annul/export${params(range)}`, `annulees_${range.dateDebut}_${range.dateFin}.xlsx`);
 
 // --- Config DB ---
 export const getDbConfig = () => client.get('/config/db').then(r => r.data);
